@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="{{locale}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src {{origin}}; script-src 'nonce-{{nonce}}'">
+  <link rel="stylesheet" href="{{css}}">
+  <title>gh-cost</title>
+</head>
+<body>
+  <header><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M8 22V15M16 22V8M24 22V12" stroke="var(--bg)" stroke-width="3.5" stroke-linecap="round"/></svg><h1>gh-cost</h1></div>
+    <nav>
+      <div class="period"><button id="prev">‹</button><button id="periodLabel" aria-haspopup="dialog">…</button><button id="next" disabled>›</button></div>
+      <select id="source" aria-label="Harness"><option value="all">All harnesses</option><option>Codex</option><option>Copilot</option></select>
+      <select id="workspace"></select>
+      <select id="host" aria-label="Host" hidden></select>
+      <select id="sort"><option value="time">Most recent</option><option value="usd">Highest cost</option></select>
+    </nav>
+    <div class="sync"><button id="refresh">↻</button><button id="settings" aria-haspopup="dialog">⚙</button></div>
+  </header>
+  <div id="warnings" role="status"></div>
+  <button id="uncSettings" hidden>Open UNC Settings</button>
+  <section class="metrics">
+    <article><label id="totalLabel"></label><strong id="total">—</strong><small id="usd"></small></article>
+    <article><label><i class="Codex"></i>Codex · <span>Estimated</span></label><strong id="codex">—</strong><small id="codexCount"></small></article>
+    <article><label><i class="Copilot"></i>Copilot · <span>Reported</span></label><strong id="copilot">—</strong><small id="copilotCount"></small></article>
+  </section>
+  <main><section class="list"><div class="head"><input id="search" type="search"><span id="count"></span><span id="unit"></span></div><div id="rows"></div></section>
+    <aside id="details"></aside></main>
+  <footer><span id="updated"></span> · <span id="stats"></span> · Before deduplication · Not an invoice</footer>
+  <dialog id="periodDialog" aria-labelledby="periodTitle"><form method="dialog">
+    <h2 id="periodTitle">Period</h2>
+    <div id="units"><button type="button" data-unit="day">Today</button><button type="button" data-unit="week">This week</button><button type="button" data-unit="month">This month</button><button type="button" data-unit="all">All time</button></div>
+    <label><span>From</span><input id="first" type="date" required></label>
+    <label><span>Through</span><input id="last" type="date" required></label>
+    <div class="actions"><button type="button" data-close>Cancel</button><button>Apply custom range</button></div>
+  </form></dialog>
+  <dialog id="preferences" aria-labelledby="settingsTitle"><form method="dialog">
+    <h2 id="settingsTitle">Dashboard &amp; status bar</h2>
+    <label>Harness<select id="defaultSource"></select></label>
+    <label><span>Default workspace</span><select id="defaultWorkspace"></select></label>
+    <label>Include usage from another host<select id="profile" aria-describedby="profileHelp"></select></label>
+    <small id="profileHelp">Combine Windows and WSL usage. Save a profile to index its Codex and Copilot logs, then read new entries every 30 seconds. Duplicate sessions count once.</small>
+    <small id="detection" role="status"></small>
+    <label id="manualProfile" hidden>User home directory<input id="extraHome" placeholder="Absolute path to the user profile" spellcheck="false" autocomplete="off"></label>
+    <label><span>Display order</span><select id="priority"><option value="credits">AI credits first</option><option value="usd">USD first</option></select></label>
+    <div class="actions"><button type="button" data-close>Cancel</button><button>Save</button></div>
+  </form></dialog>
+  <script nonce="{{nonce}}" src="{{js}}"></script>
+</body></html>

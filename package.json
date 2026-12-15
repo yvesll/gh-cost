@@ -1,0 +1,52 @@
+{
+  "name": "gh-cost",
+  "displayName": "GH Cost",
+  "description": "Track GitHub Copilot credits and estimated Codex costs by session, workspace and date.",
+  "publisher": "yvesll",
+  "version": "0.1.0",
+  "icon": "media/icon.png",
+  "categories": ["Visualization", "Other"],
+  "keywords": ["copilot", "codex", "credits", "usage", "cost"],
+  "license": "MIT",
+  "homepage": "https://github.com/yvesll/gh-cost#readme",
+  "bugs": { "url": "https://github.com/yvesll/gh-cost/issues" },
+  "files": ["dist/src/*.js", "dist/media/dashboard.js", "media/index.html", "media/style.css", "media/icon.png", "CHANGELOG.md", "LICENSE"],
+  "repository": "https://github.com/yvesll/gh-cost.git",
+  "engines": { "vscode": "^1.110.0" },
+  "extensionKind": ["workspace"],
+  "capabilities": { "agentsWindow": { "supported": true } },
+  "activationEvents": ["onStartupFinished"],
+  "main": "./dist/src/extension.js",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "1.110.0",
+    "typescript": "~5.9.3"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "vscode:prepublish": "npm run build",
+    "test": "npm run build && node --test dist/test/index.js",
+    "package": "npx --yes @vscode/vsce@4.1.1 package --no-dependencies"
+  },
+  "contributes": {
+    "commands": [
+      { "command": "gh-cost.sessions", "title": "Open Dashboard", "category": "GH Cost", "icon": "$(graph)" }
+    ],
+    "menus": {
+      "editor/title": [{ "command": "gh-cost.sessions", "when": "isSessionsWindow", "group": "navigation" }],
+      "modalEditor/editorTitle": [{ "command": "gh-cost.sessions", "when": "isSessionsWindow", "group": "navigation" }]
+    },
+    "keybindings": [{ "command": "gh-cost.sessions", "key": "ctrl+alt+g", "mac": "cmd+alt+g", "when": "isSessionsWindow" }],
+    "configuration": {
+      "title": "gh-cost",
+      "properties": {
+        "gh-cost.extraHome": { "type": "string", "scope": "machine", "default": "", "description": "Include Codex and Copilot usage from another Windows or WSL home directory. Choose a detected path in the dashboard or leave blank for this host only." },
+        "gh-cost.harness": { "type": "string", "scope": "application", "enum": ["all", "Codex", "Copilot"], "default": "all", "description": "Default harness for the dashboard and status bar." },
+        "gh-cost.workspace": { "type": "string", "scope": "application", "default": "@local", "description": "Default workspace: @local for current roots (all if unavailable), @all for all, or an exact log directory path." },
+        "gh-cost.priority": { "type": "string", "scope": "application", "enum": ["credits", "usd"], "default": "credits", "description": "Show AI credits or USD first." },
+        "gh-cost.home": { "type": "string", "scope": "machine", "default": "", "description": "Absolute Codex home directory. Defaults to CODEX_HOME or ~/.codex." },
+        "gh-cost.copilotHome": { "type": "string", "scope": "machine", "default": "", "description": "Absolute Copilot home directory. Defaults to ~/.copilot." }
+      }
+    }
+  }
+}
