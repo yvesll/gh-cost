@@ -29,6 +29,8 @@ Choose **All workspaces** and **All hosts** for combined usage. Paths are shown 
 
 If Windows VS Code blocks `wsl.localhost`, click **Open UNC Settings**. In Windows **User** settings, add `wsl.localhost` (no backslashes) to `security.allowedUNCHosts` if you trust it. Keep existing entries and restart VS Code. This permits access to the host, not just one profile. GH Cost does not change this setting.
 
+For Codex titles missing from the session index, Windows runs `/usr/bin/python3` in the selected WSL distribution to query its SQLite database read-only. If unavailable, usage still appears with fallback titles.
+
 ## Reading the totals
 
 Copilot reports credits directly. Codex estimates (`≈`) use a [GitHub rate snapshot](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing) from December 14, 2026. One credit represents $0.01. An asterisk marks incomplete usage. Totals exclude plan allowances, discounts and missing logs. They are not invoices.

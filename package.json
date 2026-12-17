@@ -3,7 +3,7 @@
   "displayName": "GH Cost",
   "description": "Track GitHub Copilot credits and estimated Codex costs by session, workspace and date.",
   "publisher": "yvesll",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "icon": "media/icon.png",
   "categories": ["Visualization", "Other"],
   "keywords": ["copilot", "codex", "credits", "usage", "cost"],

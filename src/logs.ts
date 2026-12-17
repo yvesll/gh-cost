@@ -7,6 +7,7 @@ import { session, consume, details } from './cost'
 import { track } from './periods'
 
 const defaultHome = process.env.CODEX_HOME || path.join(os.homedir(), '.codex')
+export const titleQuery = 'SELECT id, substr(title,1,140) AS title FROM threads WHERE archived=0 AND title IS NOT NULL'
 
 async function update(file: string, cache: ScanCache, parse = consume) {
   const stat = await fs.stat(file)
@@ -43,7 +44,7 @@ function titles(home: string, names: Map<string, string>) {
   try {
     const { DatabaseSync } = require('node:sqlite')
     database = new DatabaseSync(path.join(home, 'state_5.sqlite'), { readOnly: true })
-    for (const row of database.prepare('SELECT id, substr(title,1,140) AS title FROM threads WHERE archived=0').all()) {
+    for (const row of database.prepare(titleQuery).all()) {
       if (row.title && !names.has(row.id)) names.set(row.id, row.title)
     }
   } catch {} finally { database?.close() }

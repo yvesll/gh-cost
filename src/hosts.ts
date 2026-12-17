@@ -2,7 +2,7 @@ import type { Session } from './types'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import path from 'node:path'
-import { scan, defaultHome } from './logs'
+import { scan, defaultHome, titleQuery } from './logs'
 import { scanCopilot, defaultCopilot } from './copilot'
 import { loadCache } from './cache'
 
@@ -63,6 +63,22 @@ function mergeSessions(hosts: Pick<Host, 'name' | 'rows'>[]) {
   return [...sessions.values()].sort((left, right) => right.time - left.time)
 }
 
+const readTitles = `import json, pathlib, sqlite3, sys
+uri = pathlib.Path(sys.argv[1]).as_uri() + '?mode=ro'
+with sqlite3.connect(uri, uri=True, timeout=1) as db:
+    print(json.dumps(db.execute(sys.argv[2]).fetchall()))`
+
+export async function fillWslTitles(home: string, rows: Session[], execute = run) {
+  const share = /^\\\\(?:wsl\.localhost|wsl\$)\\([\w.-]+)\\(.+)$/i.exec(home)
+  if (!share || !rows.some(row => !row.title)) return
+  const database = '/' + share[2].replaceAll('\\', '/') + '/state_5.sqlite'
+  const wsl = path.win32.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'wsl.exe')
+  const output = await execute(wsl, ['--distribution', share[1], '--exec', '/usr/bin/python3', '-I', '-S', '-c',
+    readTitles, database, titleQuery], 'utf8')
+  const titles = new Map<string, string>(JSON.parse(output))
+  for (const row of rows) row.title ||= titles.get(row.id)
+}
+
 async function readHost(host: Source) {
   const start = performance.now()
   const local = host.name === 'Local'
@@ -71,6 +87,10 @@ async function readHost(host: Source) {
     scan(host.roots[0], host.cache, local), scanCopilot(host.roots[1], host.cache)
   ])
   const warnings: string[] = []
+  if (host.name === 'WSL' && results[0].status === 'fulfilled') {
+    try { await fillWslTitles(host.roots[0], results[0].value) }
+    catch { warnings.push('Some WSL Codex titles are unavailable. Check Python 3 and the Codex database in WSL.') }
+  }
   const blocked = new Set<string>()
   const rows = results.flatMap((result, index) => {
     if (result.status === 'fulfilled') return result.value

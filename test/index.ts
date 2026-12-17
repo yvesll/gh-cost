@@ -8,7 +8,21 @@ import { scan } from '../src/logs'
 import { consumeCopilot, scanCopilot } from '../src/copilot'
 import { range, customRange, track, inRange, inWorkspace } from '../src/periods'
 import { loadCache } from '../src/cache'
-import { sources, mergeSessions, readHost, detectProfiles } from '../src/hosts'
+import { sources, mergeSessions, readHost, detectProfiles, fillWslTitles } from '../src/hosts'
+
+test('WSL database fills missing Codex titles without replacing indexed names', async () => {
+  const rows = [{ ...session(), id: 'missing' }, { ...session(), id: 'named', title: 'Indexed' }]
+  for (const server of ['wsl.localhost', 'wsl$']) {
+    rows[0].title = undefined
+    await fillWslTitles(`\\\\${server}\\Ubuntu-24.04\\home\\test user\\.codex`, rows, async (_file, args) => {
+      assert.deepEqual(args.slice(0, 4), ['--distribution', 'Ubuntu-24.04', '--exec', '/usr/bin/python3'])
+      assert.ok(args.includes('/home/test user/.codex/state_5.sqlite'))
+      return JSON.stringify([['missing', '测试'], ['named', 'Old title']])
+    })
+    assert.equal(rows[0].title, '测试')
+    assert.equal(rows[1].title, 'Indexed')
+  }
+})
 
 test('blocked WSL shares produce one actionable warning and recover on retry', async context => {
   const blocked = async () => { throw new Error("UNC host 'wsl.localhost' access is not allowed") }
